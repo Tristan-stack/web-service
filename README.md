@@ -24,3 +24,11 @@ npm run dev
 ```
 
 `npm run typecheck` vérifie les types. Après une modification de `api/prisma/schema.prisma` : `npx prisma migrate dev --name <nom>`, puis `npx prisma generate`.
+
+## Tester le CRUD des chambres avec Postman (R2)
+
+1. Lancer l'API (voir plus haut) : elle répond sur http://localhost:4000.
+2. Dans Postman, importer `docs/postman/rooms.postman_collection.json` et `docs/postman/local.postman_environment.json`, puis choisir l'environnement « local ».
+3. Lancer toute la collection (Run collection) : 25 requêtes, toutes vertes.
+
+En ligne de commande : `npx newman run docs/postman/rooms.postman_collection.json -e docs/postman/local.postman_environment.json`
