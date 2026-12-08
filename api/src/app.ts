@@ -8,7 +8,5 @@ export const app = express();
 
 app.use(express.json());
 
-// Routes /v1 : une ligne par module
-
 app.use(notFoundHandler);
 app.use(errorHandler);

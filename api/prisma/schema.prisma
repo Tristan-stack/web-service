@@ -16,10 +16,10 @@ enum RoomType {
 
 model Room {
   id        String   @id @default(uuid())
-  number    String   @unique // numéro de porte, ex. "101"
+  number    String   @unique
   type      RoomType
-  capacity  Int // nombre de personnes
-  basePrice Int // prix d'une nuit en centimes (9000 = 90,00 €)
+  capacity  Int
+  basePrice Int
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
