@@ -37,3 +37,22 @@ export async function createRoom(input: RoomInput) {
   await assertNumberIsFree(input.number);
   return prisma.room.create({ data: input });
 }
+
+export async function replaceRoom(id: string, input: RoomInput) {
+  await getRoom(id);
+  assertCapacityFitsType(input.type, input.capacity);
+  await assertNumberIsFree(input.number, id);
+  return prisma.room.update({ where: { id }, data: input });
+}
+
+export async function updateRoom(id: string, patch: RoomPatch) {
+  const current = await getRoom(id);
+  assertCapacityFitsType(patch.type ?? current.type, patch.capacity ?? current.capacity);
+  if (patch.number !== undefined) await assertNumberIsFree(patch.number, id);
+  return prisma.room.update({ where: { id }, data: patch });
+}
+
+export async function deleteRoom(id: string) {
+  await getRoom(id);
+  await prisma.room.delete({ where: { id } });
+}
