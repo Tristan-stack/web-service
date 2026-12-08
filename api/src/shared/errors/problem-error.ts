@@ -6,7 +6,6 @@ export class ProblemError extends Error {
     public readonly detail?: string,
   ) {
     super(detail ?? title);
-    this.name = 'ProblemError';
   }
 }
 
