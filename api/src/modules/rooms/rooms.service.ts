@@ -21,3 +21,19 @@ async function assertNumberIsFree(number: string, exceptId?: string) {
     throw duplicateResource(`La chambre numéro ${number} existe déjà`);
   }
 }
+
+export async function listRooms() {
+  return prisma.room.findMany({ orderBy: { number: 'asc' } });
+}
+
+export async function getRoom(id: string) {
+  const room = await prisma.room.findUnique({ where: { id } });
+  if (!room) throw notFound(`Chambre ${id} introuvable`);
+  return room;
+}
+
+export async function createRoom(input: RoomInput) {
+  assertCapacityFitsType(input.type, input.capacity);
+  await assertNumberIsFree(input.number);
+  return prisma.room.create({ data: input });
+}
