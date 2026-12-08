@@ -1,0 +1,23 @@
+import { prisma } from '../../shared/prisma';
+import { businessRuleViolation, duplicateResource, notFound } from '../../shared/errors/problem-error';
+import type { Room, RoomType } from '../../generated/prisma/client';
+
+export type RoomInput = Pick<Room, 'number' | 'type' | 'capacity' | 'basePrice'>;
+export type RoomPatch = Partial<RoomInput>;
+
+const MAX_CAPACITY: Record<RoomType, number> = { single: 1, double: 2, family: 4, suite: 4 };
+
+function assertCapacityFitsType(type: RoomType, capacity: number) {
+  if (capacity > MAX_CAPACITY[type]) {
+    throw businessRuleViolation(
+      `Une chambre ${type} accueille au plus ${MAX_CAPACITY[type]} personne(s), capacité demandée : ${capacity}`,
+    );
+  }
+}
+
+async function assertNumberIsFree(number: string, exceptId?: string) {
+  const room = await prisma.room.findUnique({ where: { number } });
+  if (room && room.id !== exceptId) {
+    throw duplicateResource(`La chambre numéro ${number} existe déjà`);
+  }
+}
