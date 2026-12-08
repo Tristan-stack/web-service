@@ -3,3 +3,7 @@
 - R1, 1re version : Karim et Seif
 - R1, 2e version : Paul, Tristan et Jeremy
 - R1 simplifié : Jeremy et Karim
+
+## 8 décembre 2026
+- Demi-page R2 (jetons JWT, RBAC + ownership + ABAC, RFC 7807 et règle 400/409/422) : Jeremy
+- ENDPOINTS.md (422, état du R2), collection Postman du CRUD rooms (25 requêtes) et section du README : Jeremy
