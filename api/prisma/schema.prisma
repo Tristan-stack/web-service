@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoomType {
+  single
+  double
+  family
+  suite
+}
+
+model Room {
+  id        String   @id @default(uuid())
+  number    String   @unique
+  type      RoomType
+  capacity  Int
+  basePrice Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
