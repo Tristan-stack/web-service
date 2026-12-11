@@ -21,4 +21,28 @@ describe('Chambres : cas nominaux', () => {
     expect(one.status).toBe(200);
     expect(one.body.data).toEqual(room);
   });
+
+  it('modifie une chambre avec PATCH, puis la remplace avec PUT', async () => {
+    const room = await createRoom();
+    const replacement = { number: '101', type: 'family', capacity: 4, basePrice: 15000 };
+
+    const patched = await api.patch(`/v1/rooms/${room.id}`).send({ basePrice: 16000 });
+    const replaced = await api.put(`/v1/rooms/${room.id}`).send(replacement);
+
+    expect(patched.status).toBe(200);
+    expect(patched.body.data).toMatchObject({ ...validRoom, basePrice: 16000 });
+    expect(replaced.status).toBe(200);
+    expect(replaced.body.data).toMatchObject(replacement);
+  });
+
+  it('supprime une chambre : 204 sans corps, puis 404', async () => {
+    const room = await createRoom();
+
+    const deleted = await api.delete(`/v1/rooms/${room.id}`);
+    const read = await api.get(`/v1/rooms/${room.id}`);
+
+    expect(deleted.status).toBe(204);
+    expect(deleted.text).toBe('');
+    expect(read.status).toBe(404);
+  });
 });
