@@ -38,3 +38,9 @@
 - Implémentées : les six routes de `/v1/rooms` (liste, création, lecture, PUT, PATCH, suppression), testées par la collection `docs/postman/rooms.postman_collection.json`.
 - Pas encore : les droits de la colonne « Accès » (JWT et rôles au R5), les filtres et la pagination de la liste (R4), le 409 « réservations actives » du DELETE (avec `bookings`, au R4).
 - Capacité maximale par type de chambre (sinon 422) : `single` 1, `double` 2, `family` 4, `suite` 4.
+
+## État au R3 (11/12/2026)
+
+- Tests automatisés (Vitest et Supertest, `api/tests/`) : 17 tests, dont 2 unitaires, 14 d'intégration (cas nominaux et cas d'erreur 400, 404, 409, 422 de `/v1/rooms`, contrat OpenAPI valide et respecté par les réponses) et un workflow complet (création, lecture, modification, suppression). Commande unique : `docker compose run --rm --build api npm run test:cov` (README).
+- Contrat OpenAPI 3 des six routes de `/v1/rooms`, généré depuis les schémas Zod : Swagger UI sur `GET /docs/`, JSON sur `GET /v1/openapi.json` (deux routes techniques, hors des 22 endpoints).
+- Pas encore : la pagination, les filtres, le tri et le cache de la liste, et les autres ressources (R4) ; le schéma de sécurité Bearer du contrat (avec le JWT, R5).
