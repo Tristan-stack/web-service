@@ -45,4 +45,24 @@ describe('Chambres : cas nominaux', () => {
     expect(deleted.text).toBe('');
     expect(read.status).toBe(404);
   });
+
+  it('enchaîne création, lecture, modification et suppression (workflow complet)', async () => {
+    const created = await api.post('/v1/rooms').send(validRoom);
+    expect(created.status).toBe(201);
+    const url = created.headers.location;
+
+    const read = await api.get(url);
+    expect(read.status).toBe(200);
+    expect(read.body.data).toMatchObject(validRoom);
+
+    const patched = await api.patch(url).send({ basePrice: 16000 });
+    expect(patched.status).toBe(200);
+    expect(patched.body.data).toMatchObject({ ...validRoom, basePrice: 16000 });
+
+    const deleted = await api.delete(url);
+    expect(deleted.status).toBe(204);
+
+    const gone = await api.get(url);
+    expect(gone.status).toBe(404);
+  });
 });
