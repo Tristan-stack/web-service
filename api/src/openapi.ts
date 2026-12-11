@@ -75,3 +75,94 @@ const unprocessable = problem('Capacité supérieure au maximum du type', {
 function roomResponse(description: string) {
   return { description, content: { 'application/json': { schema: z.object({ data: Room }) } } };
 }
+
+const registry = new OpenAPIRegistry();
+
+registry.registerPath({
+  method: 'get',
+  path: '/v1/rooms',
+  operationId: 'listRooms',
+  tags: ['rooms'],
+  summary: 'Lister les chambres, triées par numéro',
+  responses: {
+    200: {
+      description: 'Liste des chambres',
+      content: { 'application/json': { schema: z.object({ data: z.array(Room), meta: z.object({ total: z.int() }) }) } },
+    },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/v1/rooms',
+  operationId: 'createRoom',
+  tags: ['rooms'],
+  summary: 'Créer une chambre',
+  request: { body: { content: { 'application/json': { schema: RoomInput } } } },
+  responses: {
+    201: {
+      ...roomResponse('Chambre créée'),
+      headers: { Location: { description: 'URI de la chambre créée', schema: { type: 'string' } } },
+    },
+    400: badRequest,
+    409: conflict,
+    422: unprocessable,
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/v1/rooms/{id}',
+  operationId: 'getRoom',
+  tags: ['rooms'],
+  summary: 'Lire une chambre',
+  request: { params: roomIdParamsSchema },
+  responses: { 200: roomResponse('Chambre trouvée'), 400: badRequest, 404: notFound },
+});
+
+registry.registerPath({
+  method: 'put',
+  path: '/v1/rooms/{id}',
+  operationId: 'replaceRoom',
+  tags: ['rooms'],
+  summary: 'Remplacer une chambre (tous les champs)',
+  request: { params: roomIdParamsSchema, body: { content: { 'application/json': { schema: RoomInput } } } },
+  responses: {
+    200: roomResponse('Chambre remplacée'),
+    400: badRequest,
+    404: notFound,
+    409: conflict,
+    422: unprocessable,
+  },
+});
+
+registry.registerPath({
+  method: 'patch',
+  path: '/v1/rooms/{id}',
+  operationId: 'updateRoom',
+  tags: ['rooms'],
+  summary: 'Modifier une chambre (champs envoyés seulement)',
+  request: { params: roomIdParamsSchema, body: { content: { 'application/json': { schema: RoomPatch } } } },
+  responses: {
+    200: roomResponse('Chambre modifiée'),
+    400: badRequest,
+    404: notFound,
+    409: conflict,
+    422: unprocessable,
+  },
+});
+
+registry.registerPath({
+  method: 'delete',
+  path: '/v1/rooms/{id}',
+  operationId: 'deleteRoom',
+  tags: ['rooms'],
+  summary: 'Supprimer une chambre',
+  request: { params: roomIdParamsSchema },
+  responses: { 204: { description: 'Chambre supprimée' }, 400: badRequest, 404: notFound },
+});
+
+export const openApiDocument = new OpenApiGeneratorV3(registry.definitions).generateDocument({
+  openapi: '3.0.3',
+  info: { title: 'API de réservation de chambres', version: '1.0.0' },
+});
