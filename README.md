@@ -23,6 +23,25 @@ Sans Postman, avec Node.js : `npx newman run docs/postman/rooms.postman_collecti
 
 Pour arrêter : `Ctrl+C`, puis `docker compose down -v`. Si Docker signale un port déjà utilisé (4000 ou 5432), arrêter ce qui l'occupe.
 
+## Lancer les tests automatisés
+
+Prérequis : Docker. Depuis la racine du dépôt, une seule commande :
+
+```bash
+docker compose run --rm --build api npm run test:cov
+```
+
+Elle construit l'image de l'API, démarre PostgreSQL, prépare une base de test séparée (`reservation_test` : la base de l'API n'est pas touchée), lance les 17 tests (unitaires, d'intégration et un workflow complet : cas nominaux, cas d'erreur, contrat OpenAPI), puis affiche la couverture du code. Elle échoue si un test échoue ou si moins de 70 % des lignes sont couvertes. Pour arrêter PostgreSQL ensuite : `docker compose down`.
+
+Avec Node.js (voir « Développer en local ») : `npm test` dans `api/`, ou `npm run test:cov` pour la couverture (rapport HTML dans `api/coverage/index.html`).
+
+## Documentation de l'API (OpenAPI)
+
+Le contrat OpenAPI 3 de `/v1/rooms` est généré depuis les schémas Zod qui valident les requêtes. Une fois l'API lancée (`docker compose up --build`) :
+
+- Swagger UI : http://localhost:4000/docs/ (« Try it out » envoie de vraies requêtes à l'API) ;
+- le contrat en JSON : http://localhost:4000/v1/openapi.json.
+
 ## Développer en local
 
 Prérequis : Node.js 22.12 ou plus (sous Windows, utiliser Git Bash).
